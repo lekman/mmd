@@ -17,8 +17,14 @@ jobs:
   claude-review:
     name: Review
 
-    # Skip release-please PRs (version bumps only)
-    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
+    # Skip release-please PRs (version bumps only), and Dependabot PRs: the
+    # action refuses a run started by a bot ("Workflow initiated by non-human
+    # actor: dependabot"), and a Dependabot run cannot read
+    # CLAUDE_CODE_OAUTH_TOKEN, so allowing the bot would fail on the token.
+    # A skipped job does not fail the pull request.
+    if: >-
+      ${{ !startsWith(github.head_ref, 'release-please--') &&
+      github.event.pull_request.user.login != 'dependabot[bot]' }}
 
     runs-on: ubuntu-latest
     permissions:
